@@ -23,11 +23,64 @@ tech-docs-turbo/
 
 - **Node.js**: Version 20 ou supérieure.
 - **pnpm**: Version 10.4.1 ou supérieure.
-- **PostgreSQL**: Une instance locale ou distante fonctionnelle. L'application n'utilise pas Docker.
+- **PostgreSQL**: Une instance locale ou distante fonctionnelle. Optionnel: un environnement Docker Compose est fourni pour tout lancer rapidement.
 
 ### Installation & Setup
 
 Suivez ces étapes pour installer et configurer le projet. Deux parcours sont possibles pour la base de données.
+
+#### Option 0 (recommandée Linux) : Docker Compose Quickstart
+
+Cette option démarre PostgreSQL, MinIO, Elasticsearch, le backend et le frontend.
+
+1. Prérequis
+   - Docker et le plugin Compose installés
+   - Linux: Elasticsearch 8 nécessite d’augmenter `vm.max_map_count` (une fois suffit)
+     ```bash
+     sudo sysctl -w vm.max_map_count=262144
+     ```
+
+2. Préparer les variables du backend pour Docker
+   - Ouvrez `apps/backend/.env.docker` et vérifiez/ajoutez (si absent) la ligne suivante car le code lit `ES_URL`:
+     ```env
+     ES_URL=http://elasticsearch:9200
+     ```
+
+3. Lancer les services
+   ```bash
+   docker compose up -d --build
+   ```
+
+4. Exécuter les migrations et seeds (depuis la machine hôte)
+   - Copiez l'exemple puis adaptez la connexion vers les services exposés par Compose:
+     ```bash
+     cp apps/backend/.env.example apps/backend/.env.local
+     # Éditez .env.local ainsi :
+     # DATABASE_HOST=localhost
+     # DATABASE_PORT=5434        # car compose mappe 5434->5432
+     # FILE_DRIVER=minio
+     # MINIO_ENDPOINT=localhost
+     # MINIO_PORT=9000
+     # ES_URL=http://localhost:9200
+     # CORS_ORIGINS=http://localhost:3000
+     ```
+   - Puis exécutez:
+     ```bash
+     pnpm --filter backend run migration:run
+     pnpm --filter backend run seed:run
+     ```
+
+5. Accès & ports
+   - Web: http://localhost:3000
+   - Backend: http://localhost:5010 (Swagger: http://localhost:5010/api-docs)
+   - PostgreSQL: localhost:5434
+   - MinIO: API http://localhost:9000, Console http://localhost:9090 (minioadmin/minioadmin)
+   - Elasticsearch: http://localhost:9200
+
+6. Arrêt
+   ```bash
+   docker compose down
+   ```
 
 **Étapes Communes (1 à 3)**
 
@@ -51,7 +104,7 @@ cd apps/backend
 cp .env.example .env.local
 ```
 
-Ouvrez `.env.local` et configurez au minimum les variables de la base de données (`DATABASE_*`) et le secret JWT (`AUTH_JWT_SECRET`).
+Ouvrez `.env.local` et configurez au minimum les variables de la base de données (`DATABASE_*`) et le secret JWT (`JWT_SECRET`).
 
 --- 
 
@@ -224,6 +277,46 @@ This monorepo uses:
 - **Turborepo**: Task orchestration and caching
 - **pnpm**: Fast, disk-efficient package manager
 - **Workspaces**: Shared dependencies and internal packages
+
+## 🐧 Guide d'installation Linux (Ubuntu/Debian) — sans Docker
+
+1. Prérequis système
+   - Node.js 20+ et pnpm via Corepack
+     ```bash
+     # Avec Node 20 installé, activer Corepack et pnpm (version du monorepo)
+     corepack enable
+     corepack prepare pnpm@10.4.1 --activate
+     ```
+   - PostgreSQL 16+ installé et en marche
+   - Optionnel: Elasticsearch 8 (peut être lancé via Docker) et MinIO (ou `FILE_DRIVER=local`)
+
+2. Dépendances
+   ```bash
+   pnpm install
+   ```
+
+3. Configuration backend
+   ```bash
+   cp apps/backend/.env.example apps/backend/.env.local
+   # Renseignez DATABASE_* et JWT_SECRET, et si vous utilisez la recherche:
+   # ES_URL=http://localhost:9200
+   # Pour stockage local de fichiers: FILE_DRIVER=local
+   ```
+
+4. Base de données
+   - Créez la base puis appliquez migrations et seeds:
+     ```bash
+     pnpm --filter backend run migration:run
+     pnpm --filter backend run seed:run
+     ```
+
+5. Démarrage
+   ```bash
+   pnpm dev
+   # ou séparément:
+   # pnpm --filter backend start:dev
+   # pnpm --filter web dev
+   ```
 
 ## 📚 Tech Stack
 

@@ -1,0 +1,22 @@
+# Root Docker ignore
+node_modules
+**/node_modules
+pnpm-store
+.pnpm-store
+.git
+.gitignore
+Dockerfile
+**/.next
+**/dist
+**/coverage
+**/.turbo
+**/.DS_Store
+**/*.log
+.env
+.env.*
+apps/backend/.env.local
+apps/backend/.env
+apps/web/.env.local
+apps/web/.env
+pmv_data.dump
+pmv_docs_backup.sql

@@ -1,0 +1,6 @@
+
+> web@0.0.1 lint C:\Users\jawis\OneDrive\Desktop\pieces\pmv-docs\apps\web
+> next lint
+
+Invalid project directory provided, no such directory: C:\Users\jawis\OneDrive\Desktop\pieces\pmv-docs\apps\web\lint
+ÔÇëELIFECYCLEÔÇë Command failed with exit code 1.

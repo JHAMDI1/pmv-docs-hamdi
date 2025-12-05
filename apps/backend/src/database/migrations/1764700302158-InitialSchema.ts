@@ -1,0 +1,122 @@
+import { MigrationInterface, QueryRunner } from "typeorm";
+
+export class InitialSchema1764700302158 implements MigrationInterface {
+    name = 'InitialSchema1763040000000'
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`CREATE TABLE "language" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" SERIAL NOT NULL, "name" text NOT NULL, "isoCode" character varying(10) NOT NULL, "locale" character varying(10), "flagEmoji" text, CONSTRAINT "PK_cc0a99e710eb3733f6fb42b1d4c" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "pmv_category" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" SERIAL NOT NULL, "value" text NOT NULL, "label" text NOT NULL, "languageId" integer NOT NULL, CONSTRAINT "PK_13cb08c82dd13f772a34b4df1b2" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "country" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" SERIAL NOT NULL, "name" character varying(255) NOT NULL, "isoCode2" character varying(2), "isoCode3" character varying(3), "currencyCode" character varying(3), "languageId" integer NOT NULL, CONSTRAINT "PK_bf6e37c231c4f4ea56dcd887269" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "address" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" SERIAL NOT NULL, "street" character varying NOT NULL, "city" character varying NOT NULL, "zip" character varying NOT NULL, "longitude" double precision NOT NULL, "latitude" double precision NOT NULL, "countryId" integer NOT NULL, CONSTRAINT "PK_d92de1f82754668b5f5f5dd4fd5" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "role" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" integer NOT NULL, "name" character varying NOT NULL, "code" integer NOT NULL DEFAULT '2', CONSTRAINT "PK_b36bcfe02fc8de3c57a8b2391c2" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "auth_user" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "email" text NOT NULL, "passwordHash" text NOT NULL, "name" text, "roleCode" integer NOT NULL DEFAULT '2', "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "PK_9922406dc7d70e20423aeffadf3" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE UNIQUE INDEX "IDX_3d29d788cd69d1ddf87e88e01e" ON "auth_user" ("email") `);
+        await queryRunner.query(`CREATE TABLE "status" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" integer NOT NULL, "name" character varying NOT NULL, "code" integer NOT NULL DEFAULT '2', CONSTRAINT "PK_e12743a7086ec826733f54e1d95" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."article_reference_code_enum" AS ENUM('OEM', 'OES', 'IAM', 'EAN', 'OE')`);
+        await queryRunner.query(`CREATE TABLE "article_reference" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" SERIAL NOT NULL, "code" "public"."article_reference_code_enum" NOT NULL, "name" character varying NOT NULL, "languageId" integer NOT NULL, CONSTRAINT "PK_09cd1a4ee42dcdf508917942029" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "file" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" uuid NOT NULL DEFAULT uuid_generate_v4(), "path" character varying NOT NULL, "mimeType" character varying NOT NULL, "originalName" character varying, "size" bigint, "category" character varying, CONSTRAINT "PK_36b46d232307066b3a2c9ea3a1d" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "manufacturer" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" SERIAL NOT NULL, "manufacturerId" integer NOT NULL, "name" character varying NOT NULL, "description" character varying, "websiteURL" character varying, "modelsCount" numeric NOT NULL DEFAULT '0', "matchcode" character varying, "isPassengerCar" boolean NOT NULL DEFAULT true, "isCommercialVehicle" boolean NOT NULL DEFAULT false, "isMotorbike" boolean NOT NULL DEFAULT false, "isEngine" boolean NOT NULL DEFAULT false, "isAxle" boolean NOT NULL DEFAULT false, "canBeDisplayed" boolean NOT NULL DEFAULT true, "imageId" uuid, "pmvCategoryId" integer NOT NULL, "originCountryId" integer NOT NULL, CONSTRAINT "PK_81fc5abca8ed2f6edc79b375eeb" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE UNIQUE INDEX "IDX_9f1877aacea29ff15d1e21b074" ON "manufacturer" ("manufacturerId") `);
+        await queryRunner.query(`CREATE TABLE "supplier" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" integer NOT NULL, "name" character varying NOT NULL, "matchCode" character varying NOT NULL, "description" text, "websiteURL" character varying, "articlesCount" integer NOT NULL DEFAULT '0', "dataVersion" integer, "internalId" integer, "hasNewVersionArticles" boolean NOT NULL DEFAULT false, "nbrOfArticles" integer, "originCountryId" integer NOT NULL, "imageId" uuid, CONSTRAINT "PK_2bc0d2cab6276144d2ff98a2828" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "article_category" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" integer NOT NULL, "name" character varying NOT NULL, "level" integer NOT NULL, "parentId" integer, "languageId" integer NOT NULL, "imageId" uuid, CONSTRAINT "PK_cdd234ef147c8552a8abd42bd29" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "article" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" SERIAL NOT NULL, "name" character varying NOT NULL, "code" character varying NOT NULL, "specifications" jsonb, "supplierId" integer NOT NULL, "articleCategoryId" integer NOT NULL, "articleReferenceId" integer NOT NULL, "languageId" integer NOT NULL, CONSTRAINT "uq_article_supplier_code" UNIQUE ("supplierId", "code"), CONSTRAINT "PK_40808690eb7b915046558c0f81b" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "idx_article_supplier_code" ON "article" ("supplierId", "code") `);
+        await queryRunner.query(`CREATE INDEX "idx_article_code_btree" ON "article" ("code") `);
+        await queryRunner.query(`CREATE TABLE "article_media" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" SERIAL NOT NULL, "docType" character varying, "description" text, "showImmediately" boolean NOT NULL DEFAULT false, "articleId" integer NOT NULL, "fileId" uuid NOT NULL, CONSTRAINT "PK_9ae22d87fc0b0a631d4adf4d799" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "pmv_model" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" integer NOT NULL, "startYear" integer NOT NULL, "endYear" integer NOT NULL, "name" character varying NOT NULL, "canBeDisplayed" boolean NOT NULL DEFAULT true, "isPassengerCar" boolean NOT NULL DEFAULT true, "isCommercialVehicle" boolean NOT NULL DEFAULT false, "manufacturerId" integer NOT NULL, "pmvCategoryId" integer NOT NULL, CONSTRAINT "PK_69db3e669849352596f92039a06" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "commercial_vehicle" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" SERIAL NOT NULL, "name" character varying NOT NULL, "startYear" integer NOT NULL, "endYear" integer NOT NULL, "maxWeight" integer, "category" character varying, "canBeDisplayed" boolean NOT NULL DEFAULT true, "manufacturerId" integer NOT NULL, CONSTRAINT "PK_178679a61820596cc6d765b4af1" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "engine" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" SERIAL NOT NULL, "code" character varying NOT NULL, "description" character varying NOT NULL, "tecdocId" integer, "displacement" integer, "power" integer, "fuelType" character varying, "manufacturerId" integer, CONSTRAINT "UQ_c00be82674fbb17b7ff7018b887" UNIQUE ("tecdocId"), CONSTRAINT "PK_a53ad5b7b5302ec9de3e1f384aa" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "vehicle_linkage" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" SERIAL NOT NULL, "validFromYear" integer, "validToYear" integer, "isActive" boolean NOT NULL DEFAULT true, "attributes" jsonb, "articleId" integer NOT NULL, "vehicleModelId" integer NOT NULL, CONSTRAINT "uq_vehicle_linkage_article_model" UNIQUE ("articleId", "vehicleModelId"), CONSTRAINT "PK_8abfd9c59a6ede8dfe62e00e432" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "idx_vehicle_linkage_model" ON "vehicle_linkage" ("vehicleModelId") `);
+        await queryRunner.query(`CREATE INDEX "idx_vehicle_linkage_article" ON "vehicle_linkage" ("articleId") `);
+        await queryRunner.query(`CREATE TABLE "vehicle_engine" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" SERIAL NOT NULL, "pmvModelId" integer NOT NULL, "engineId" integer NOT NULL, CONSTRAINT "PK_261f66101efb04bffefcea326de" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "article_kit_item" ("created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "deleted_at" TIMESTAMP, "id" SERIAL NOT NULL, "quantity" numeric(10,2), "sequence" integer, "parentArticleId" integer NOT NULL, "childArticleId" integer NOT NULL, CONSTRAINT "PK_ea0d6e04719217b8a1ed02260d9" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`ALTER TABLE "pmv_category" ADD CONSTRAINT "FK_2c45634a87e87ec8358ac58004f" FOREIGN KEY ("languageId") REFERENCES "language"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "country" ADD CONSTRAINT "FK_578f260ceb6e8a4a33268d442eb" FOREIGN KEY ("languageId") REFERENCES "language"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "address" ADD CONSTRAINT "FK_d87215343c3a3a67e6a0b7f3ea9" FOREIGN KEY ("countryId") REFERENCES "country"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "article_reference" ADD CONSTRAINT "FK_97cb6e56ebcee7e829479814b1b" FOREIGN KEY ("languageId") REFERENCES "language"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "manufacturer" ADD CONSTRAINT "FK_7893bd1a77bf99bda4208ca5c12" FOREIGN KEY ("imageId") REFERENCES "file"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "manufacturer" ADD CONSTRAINT "FK_c395a63da22fe9e2f776a6d3988" FOREIGN KEY ("pmvCategoryId") REFERENCES "pmv_category"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "manufacturer" ADD CONSTRAINT "FK_6cd7204972c1398685196588d2c" FOREIGN KEY ("originCountryId") REFERENCES "country"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "supplier" ADD CONSTRAINT "FK_adf325413dd376ce27e0de67755" FOREIGN KEY ("originCountryId") REFERENCES "country"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "supplier" ADD CONSTRAINT "FK_ccf8f48c6a2f8b68d143b74c21b" FOREIGN KEY ("imageId") REFERENCES "file"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "article_category" ADD CONSTRAINT "FK_a05f83aedf4a91ae5d7c956e59c" FOREIGN KEY ("parentId") REFERENCES "article_category"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "article_category" ADD CONSTRAINT "FK_d052e0a7be2e9cafc7ffa23758f" FOREIGN KEY ("languageId") REFERENCES "language"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "article_category" ADD CONSTRAINT "FK_c78fb8974287ba5a5026f1fd4a8" FOREIGN KEY ("imageId") REFERENCES "file"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "article" ADD CONSTRAINT "FK_714928cb2a05646a8258c81a6ba" FOREIGN KEY ("supplierId") REFERENCES "supplier"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "article" ADD CONSTRAINT "FK_357fa08ef2c105399118e54e681" FOREIGN KEY ("articleCategoryId") REFERENCES "article_category"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "article" ADD CONSTRAINT "FK_42329d8334797808ccea8690f19" FOREIGN KEY ("articleReferenceId") REFERENCES "article_reference"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "article" ADD CONSTRAINT "FK_a52b78cac6f59c28fd7305843e9" FOREIGN KEY ("languageId") REFERENCES "language"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "article_media" ADD CONSTRAINT "FK_5247a6da363aad2941cdf883bd1" FOREIGN KEY ("articleId") REFERENCES "article"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "article_media" ADD CONSTRAINT "FK_35422cda9d330c9dc05e3526100" FOREIGN KEY ("fileId") REFERENCES "file"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "pmv_model" ADD CONSTRAINT "FK_a582fc767316bd6928e0d49cd72" FOREIGN KEY ("manufacturerId") REFERENCES "manufacturer"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "pmv_model" ADD CONSTRAINT "FK_ec0d2a4f75655045432f7c391f3" FOREIGN KEY ("pmvCategoryId") REFERENCES "pmv_category"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "commercial_vehicle" ADD CONSTRAINT "FK_7bb24e8eb48523f710fe8652fcd" FOREIGN KEY ("manufacturerId") REFERENCES "manufacturer"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "engine" ADD CONSTRAINT "FK_22b083a265ea9c11b520946731d" FOREIGN KEY ("manufacturerId") REFERENCES "manufacturer"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "vehicle_linkage" ADD CONSTRAINT "FK_be4a32ed83e20e534b96aaae92b" FOREIGN KEY ("articleId") REFERENCES "article"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "vehicle_linkage" ADD CONSTRAINT "FK_e702977710c961d8be966efdd9e" FOREIGN KEY ("vehicleModelId") REFERENCES "pmv_model"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "vehicle_engine" ADD CONSTRAINT "FK_c0df9cfec2c167692a945870315" FOREIGN KEY ("pmvModelId") REFERENCES "pmv_model"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "vehicle_engine" ADD CONSTRAINT "FK_66e1faac4d6147d46da36fb904c" FOREIGN KEY ("engineId") REFERENCES "engine"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "article_kit_item" ADD CONSTRAINT "FK_d3ef5cfc403926ec2e9f7e35062" FOREIGN KEY ("parentArticleId") REFERENCES "article"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "article_kit_item" ADD CONSTRAINT "FK_59a9af18fe1d328fe95849bfa29" FOREIGN KEY ("childArticleId") REFERENCES "article"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "article_kit_item" DROP CONSTRAINT "FK_59a9af18fe1d328fe95849bfa29"`);
+        await queryRunner.query(`ALTER TABLE "article_kit_item" DROP CONSTRAINT "FK_d3ef5cfc403926ec2e9f7e35062"`);
+        await queryRunner.query(`ALTER TABLE "vehicle_engine" DROP CONSTRAINT "FK_66e1faac4d6147d46da36fb904c"`);
+        await queryRunner.query(`ALTER TABLE "vehicle_engine" DROP CONSTRAINT "FK_c0df9cfec2c167692a945870315"`);
+        await queryRunner.query(`ALTER TABLE "vehicle_linkage" DROP CONSTRAINT "FK_e702977710c961d8be966efdd9e"`);
+        await queryRunner.query(`ALTER TABLE "vehicle_linkage" DROP CONSTRAINT "FK_be4a32ed83e20e534b96aaae92b"`);
+        await queryRunner.query(`ALTER TABLE "engine" DROP CONSTRAINT "FK_22b083a265ea9c11b520946731d"`);
+        await queryRunner.query(`ALTER TABLE "commercial_vehicle" DROP CONSTRAINT "FK_7bb24e8eb48523f710fe8652fcd"`);
+        await queryRunner.query(`ALTER TABLE "pmv_model" DROP CONSTRAINT "FK_ec0d2a4f75655045432f7c391f3"`);
+        await queryRunner.query(`ALTER TABLE "pmv_model" DROP CONSTRAINT "FK_a582fc767316bd6928e0d49cd72"`);
+        await queryRunner.query(`ALTER TABLE "article_media" DROP CONSTRAINT "FK_35422cda9d330c9dc05e3526100"`);
+        await queryRunner.query(`ALTER TABLE "article_media" DROP CONSTRAINT "FK_5247a6da363aad2941cdf883bd1"`);
+        await queryRunner.query(`ALTER TABLE "article" DROP CONSTRAINT "FK_a52b78cac6f59c28fd7305843e9"`);
+        await queryRunner.query(`ALTER TABLE "article" DROP CONSTRAINT "FK_42329d8334797808ccea8690f19"`);
+        await queryRunner.query(`ALTER TABLE "article" DROP CONSTRAINT "FK_357fa08ef2c105399118e54e681"`);
+        await queryRunner.query(`ALTER TABLE "article" DROP CONSTRAINT "FK_714928cb2a05646a8258c81a6ba"`);
+        await queryRunner.query(`ALTER TABLE "article_category" DROP CONSTRAINT "FK_c78fb8974287ba5a5026f1fd4a8"`);
+        await queryRunner.query(`ALTER TABLE "article_category" DROP CONSTRAINT "FK_d052e0a7be2e9cafc7ffa23758f"`);
+        await queryRunner.query(`ALTER TABLE "article_category" DROP CONSTRAINT "FK_a05f83aedf4a91ae5d7c956e59c"`);
+        await queryRunner.query(`ALTER TABLE "supplier" DROP CONSTRAINT "FK_ccf8f48c6a2f8b68d143b74c21b"`);
+        await queryRunner.query(`ALTER TABLE "supplier" DROP CONSTRAINT "FK_adf325413dd376ce27e0de67755"`);
+        await queryRunner.query(`ALTER TABLE "manufacturer" DROP CONSTRAINT "FK_6cd7204972c1398685196588d2c"`);
+        await queryRunner.query(`ALTER TABLE "manufacturer" DROP CONSTRAINT "FK_c395a63da22fe9e2f776a6d3988"`);
+        await queryRunner.query(`ALTER TABLE "manufacturer" DROP CONSTRAINT "FK_7893bd1a77bf99bda4208ca5c12"`);
+        await queryRunner.query(`ALTER TABLE "article_reference" DROP CONSTRAINT "FK_97cb6e56ebcee7e829479814b1b"`);
+        await queryRunner.query(`ALTER TABLE "address" DROP CONSTRAINT "FK_d87215343c3a3a67e6a0b7f3ea9"`);
+        await queryRunner.query(`ALTER TABLE "country" DROP CONSTRAINT "FK_578f260ceb6e8a4a33268d442eb"`);
+        await queryRunner.query(`ALTER TABLE "pmv_category" DROP CONSTRAINT "FK_2c45634a87e87ec8358ac58004f"`);
+        await queryRunner.query(`DROP TABLE "article_kit_item"`);
+        await queryRunner.query(`DROP TABLE "vehicle_engine"`);
+        await queryRunner.query(`DROP INDEX "public"."idx_vehicle_linkage_article"`);
+        await queryRunner.query(`DROP INDEX "public"."idx_vehicle_linkage_model"`);
+        await queryRunner.query(`DROP TABLE "vehicle_linkage"`);
+        await queryRunner.query(`DROP TABLE "engine"`);
+        await queryRunner.query(`DROP TABLE "commercial_vehicle"`);
+        await queryRunner.query(`DROP TABLE "pmv_model"`);
+        await queryRunner.query(`DROP TABLE "article_media"`);
+        await queryRunner.query(`DROP INDEX "public"."idx_article_code_btree"`);
+        await queryRunner.query(`DROP INDEX "public"."idx_article_supplier_code"`);
+        await queryRunner.query(`DROP TABLE "article"`);
+        await queryRunner.query(`DROP TABLE "article_category"`);
+        await queryRunner.query(`DROP TABLE "supplier"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_9f1877aacea29ff15d1e21b074"`);
+        await queryRunner.query(`DROP TABLE "manufacturer"`);
+        await queryRunner.query(`DROP TABLE "file"`);
+        await queryRunner.query(`DROP TABLE "article_reference"`);
+        await queryRunner.query(`DROP TYPE "public"."article_reference_code_enum"`);
+        await queryRunner.query(`DROP TABLE "status"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_3d29d788cd69d1ddf87e88e01e"`);
+        await queryRunner.query(`DROP TABLE "auth_user"`);
+        await queryRunner.query(`DROP TABLE "role"`);
+        await queryRunner.query(`DROP TABLE "address"`);
+        await queryRunner.query(`DROP TABLE "country"`);
+        await queryRunner.query(`DROP TABLE "pmv_category"`);
+        await queryRunner.query(`DROP TABLE "language"`);
+    }
+
+}
